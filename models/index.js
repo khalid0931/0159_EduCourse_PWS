@@ -1,43 +1,42 @@
-'use strict';
+const { Sequelize, DataTypes } = require('sequelize');
+const config = require('../config/config')[process.env.NODE_ENV || 'development'];
+const db = new Sequelize(process.env.DATABASE_URL, config);
 
-const fs = require('fs');
-const path = require('path');
-const Sequelize = require('sequelize');
-const process = require('process');
-const basename = path.basename(__filename);
-const env = process.env.NODE_ENV || 'development';
-const config = require(__dirname + '/../config/config.json')[env];
-const db = {};
+const text = (type = DataTypes.STRING) => ({ type, allowNull: false, validate: { notEmpty: true } });
+const fk = { type: DataTypes.INTEGER, allowNull: false };
 
-let sequelize;
-if (config.use_env_variable) {
-  sequelize = new Sequelize(process.env[config.use_env_variable], config);
-} else {
-  sequelize = new Sequelize(config.database, config.username, config.password, config);
-}
-
-fs
-  .readdirSync(__dirname)
-  .filter(file => {
-    return (
-      file.indexOf('.') !== 0 &&
-      file !== basename &&
-      file.slice(-3) === '.js' &&
-      file.indexOf('.test.js') === -1
-    );
-  })
-  .forEach(file => {
-    const model = require(path.join(__dirname, file))(sequelize, Sequelize.DataTypes);
-    db[model.name] = model;
-  });
-
-Object.keys(db).forEach(modelName => {
-  if (db[modelName].associate) {
-    db[modelName].associate(db);
-  }
+const User = db.define('user', {
+  name: text(),
+  email: { ...text(), unique: true, validate: { isEmail: true } },
+  password: text(),
+  role: text(),
+  refresh_token: DataTypes.STRING,
 });
+const Category = db.define('category', { name: text(), description: DataTypes.TEXT });
+const Course = db.define('course', {
+  title: text(), description: DataTypes.TEXT, category_id: fk, instructor_id: fk,
+});
+const Lesson = db.define('lesson', {
+  course_id: fk, title: text(), content: text(DataTypes.TEXT), order: DataTypes.INTEGER,
+});
+const Assignment = db.define('assignment', {
+  course_id: fk, title: text(), instruction: text(DataTypes.TEXT), due_date: DataTypes.DATE,
+});
+const Submission = db.define('submission', {
+  assignment_id: fk, student_id: fk, answer: text(DataTypes.TEXT),
+  score: { type: DataTypes.INTEGER, validate: { min: 0, max: 100 } },
+});
+const Enrollment = db.define('enrollment', { course_id: fk, student_id: fk });
 
-db.sequelize = sequelize;
-db.Sequelize = Sequelize;
+// Relasi one-to-many
+Category.hasMany(Course, { foreignKey: 'category_id' });
+User.hasMany(Course, { foreignKey: 'instructor_id' });
+Course.hasMany(Lesson, { foreignKey: 'course_id' });
+Course.hasMany(Assignment, { foreignKey: 'course_id' });
+Assignment.hasMany(Submission, { foreignKey: 'assignment_id' });
+User.hasMany(Submission, { foreignKey: 'student_id' });
+// Relasi many-to-many lewat enrollments
+User.belongsToMany(Course, { through: Enrollment, as: 'enrolledCourses', foreignKey: 'student_id', otherKey: 'course_id' });
+Course.belongsToMany(User, { through: Enrollment, as: 'students', foreignKey: 'course_id', otherKey: 'student_id' });
 
-module.exports = db;
+module.exports = { db, User, Category, Course, Lesson, Assignment, Submission, Enrollment };
