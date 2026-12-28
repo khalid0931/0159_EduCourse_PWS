@@ -24,4 +24,5 @@ crud('/lessons', require('../controllers/lessonController'), 'instructor', 'admi
 crud('/assignments', require('../controllers/assignmentController'), 'instructor', 'admin');
 crud('/submissions', require('../controllers/submissionController'), 'student', 'instructor', 'admin');
 
+router.post('/chat', auth, require('../controllers/chatController').chat);
 module.exports = router;
