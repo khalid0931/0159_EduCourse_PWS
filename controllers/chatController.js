@@ -1,6 +1,9 @@
 const { Course } = require('../models');
 const { httpError } = require('../middleware/auth');
 
+const MODEL = 'gemini-3.5-flash-lite';
+const URL_GEMINI = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
+
 exports.chat = async (req, res) => {
   const message = String(req.body?.message || '').trim();
   if (!message || message.length > 500) throw httpError(400, 'message wajib diisi (maks. 500 karakter)');
@@ -9,8 +12,7 @@ exports.chat = async (req, res) => {
   const system = `Anda asisten EduCourse. Jawab singkat dalam Bahasa Indonesia, hanya tentang belajar dan kursus.
 Jangan mengarang kursus. Daftar kursus: ${JSON.stringify(courses)}`;
 
-  const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent';
-  const r = await fetch(url, {
+  const r = await fetch(URL_GEMINI, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
     body: JSON.stringify({
