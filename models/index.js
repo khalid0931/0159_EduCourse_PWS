@@ -3,7 +3,7 @@ const config = require('../config/config')[process.env.NODE_ENV || 'development'
 const db = new Sequelize(process.env.DATABASE_URL, config);
 
 const text = (type = DataTypes.STRING) => ({ type, allowNull: false, validate: { notEmpty: true } });
-const fk = { type: DataTypes.INTEGER, allowNull: false };
+const fk = () => ({ type: DataTypes.INTEGER, allowNull: false });
 
 const User = db.define('user', {
   name: text(),
@@ -14,19 +14,19 @@ const User = db.define('user', {
 });
 const Category = db.define('category', { name: text(), description: DataTypes.TEXT });
 const Course = db.define('course', {
-  title: text(), description: DataTypes.TEXT, category_id: fk, instructor_id: fk,
+  title: text(), description: DataTypes.TEXT, category_id: fk(), instructor_id: fk(),
 });
 const Lesson = db.define('lesson', {
-  course_id: fk, title: text(), content: text(DataTypes.TEXT), order: DataTypes.INTEGER,
+  course_id: fk(), title: text(), content: text(DataTypes.TEXT), order: DataTypes.INTEGER,
 });
 const Assignment = db.define('assignment', {
-  course_id: fk, title: text(), instruction: text(DataTypes.TEXT), due_date: DataTypes.DATE,
+  course_id: fk(), title: text(), instruction: text(DataTypes.TEXT), due_date: DataTypes.DATE,
 });
 const Submission = db.define('submission', {
-  assignment_id: fk, student_id: fk, answer: text(DataTypes.TEXT),
+  assignment_id: fk(), student_id: fk(), answer: text(DataTypes.TEXT),
   score: { type: DataTypes.INTEGER, validate: { min: 0, max: 100 } },
 });
-const Enrollment = db.define('enrollment', { course_id: fk, student_id: fk });
+const Enrollment = db.define('enrollment', { course_id: fk(), student_id: fk() });
 
 // Relasi one-to-many
 Category.hasMany(Course, { foreignKey: 'category_id' });
