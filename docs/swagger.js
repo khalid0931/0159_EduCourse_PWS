@@ -18,6 +18,7 @@ const add = (path, method, tag, body, out, code = 200, open = false) => {
       [code]: { description: 'Berhasil', ...(out && json(out)) },
       400: { description: 'Input salah' }, 401: { description: 'Belum login' },
       403: { description: 'Ditolak' }, 404: { description: 'Tidak ditemukan' },
+      409: { description: 'Data bentrok' },
     },
   };
 };
