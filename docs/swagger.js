@@ -30,6 +30,7 @@ add('/auth/refresh', 'post', 'auth', { refreshToken: s }, { accessToken: s }, 20
 add('/auth/logout', 'post', 'auth', null, { message: s });
 add('/courses/{id}/enroll', 'post', 'courses', null, { id: i, course_id: i, student_id: i }, 201);
 add('/me/courses', 'get', 'me', null, null);
+add('/chat', 'post', 'chat', { message: s }, { reply: s });
 
 const resources = {
   categories: { name: s, description: s },
